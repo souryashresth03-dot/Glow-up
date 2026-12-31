@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Athlete OS | Personal Tracker</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: #f5f2eb;
+    padding: 20px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+header {
+    padding: 25px 0;
+    border-bottom: 1px solid #343f50;
+    margin-bottom: 20px;
+}
+
+header h1 {
+    color: #c6a15b;
+    font-size: 30px;
+}
+
+header p, .muted {
+    color: #aab4c2;
+    margin-top: 7px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+nav button, .btn {
+    background: #243247;
+    color: white;
+    border: 1px solid #445168;
+    padding: 11px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+nav button.active {
+    background: #c6a15b;
+    color: #101827;
+}
+
+.card {
+    background: #191f2c;
+    border: 1px solid #343f50;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+.card h2 {
+    color: #c6a15b;
+    margin-bottom: 15px;
+    font-size: 19px;
+}
+
+h3 {
+    margin: 15px 0 10px;
+    color: #e9dcc5;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #343f50;
+    font-size: 14px;
+}
+
+.task input {
+    width: 18px;
+    height: 18px;
+    accent-color: #c6a15b;
+}
+
+.task.done span {
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+.progress {
+    height: 10px;
+    background: #343f50;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.progress-bar {
+    height: 100%;
+    background: #c6a15b;
+    width: 0%;
+    transition: width .3s;
+}
+
+.hidden {
+    display: none;
+}
+
+.meal {
+    padding: 12px 0;
+    border-bottom: 1px solid #343f50;
+}
+
+.meal strong {
+    color: #e9dcc5;
+}
+
+.meal p {
+    color: #aab4c2;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.water-buttons, .days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.water-buttons button, .days button {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #445168;
+    background: #243247;
+    color: white;
+    cursor: pointer;
+}
+
+.selected {
+    background: #c6a15b !important;
+    color: #101827 !important;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+td, th {
+    padding: 12px 8px;
+    border-bottom: 1px solid #343f50;
+    text-align: left;
+}
+
+th {
+    color: #c6a15b;
+}
+
+footer {
+    text-align: center;
+    color: #8d99a9;
+    padding: 20px;
+    font-size: 12px;
+}
+
+@media(max-width: 550px) {
+    body { padding: 12px; }
+    header h1 { font-size: 24px; }
+    td, th { padding: 9px 4px; font-size: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>ATHLETE OS.</h1>
+    <p>Your personal fitness, nutrition and college tracker.</p>
+    <p id="date"></p>
+</header>
+
+<!-- PROGRESS -->
+
+<div class="card">
+    <h2>Daily Progress</h2>
+    <h1 id="percentage">0%</h1>
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <p class="muted" id="progressText">Start your day!</p>
+</div>
+
+<!-- NAVIGATION -->
+
+<nav>
+    <button class="active" onclick="showPage('routine',this)">Routine</button>
+    <button onclick="showPage('food',this)">Nutrition</button>
+    <button onclick="showPage('exercise',this)">Exercise</button>
+    <button onclick="showPage('weekly',this)">Weekly Plan</button>
+</nav>
+
+<!-- ROUTINE PAGE -->
+
+<section id="routine">
+
+<div class="card">
+<h2>Daily Timetable</h2>
+
+<div id="routineTasks"></div>
+
+</div>
+</section>
+
+<!-- FOOD PAGE -->
+
+<section id="food" class="hidden">
+
+<div class="card">
+<h2>Daily Food Schedule</h2>
+
+<div id="foodTasks"></div>
+
+</div>
+
+<div class="card">
+<h2>Water Tracker</h2>
+<p class="muted">Log your glasses of water throughout the day.</p>
+<br>
+
+<div class="water-buttons" id="waterButtons"></div>
+
+<h3 id="waterCount">0 glasses logged</h3>
+<button class="btn" onclick="resetWater()">Reset Water</button>
+</div>
+
+<div class="card">
+<h2>Affordable Grocery List</h2>
+<div id="groceryList"></div>
+</div>
+
+</section>
+
+<!-- EXERCISE PAGE -->
+
+<section id="exercise" class="hidden">
+
+<div class="card">
+<h2>Calisthenics Programme</h2>
+<p class="muted">Beginner bodyweight strength training.</p>
+
+<div id="workoutTasks"></div>
+
+</div>
+
+<div class="card">
+<h2>Basketball Practice</h2>
+
+<div class="task">
+<input type="checkbox" data-id="basketball">
+<span>4:00 PM – 6:00 PM Basketball</span>
+</div>
+
+<div class="task">
+<input type="checkbox" data-id="warmup">
+<span>Warm-up before playing</span>
+</div>
+
+<div class="task">
+<input type="checkbox" data-id="cooldown">
+<span>Cool-down after playing</span>
+</div>
+
+<div class="task">
+<input type="checkbox" data-id="recovery">
+<span>Post-practice snack and hydration</span>
+</div>
+
+</div>
+
+<div class="card">
+<h2>Exercise Instructions</h2>
+
+<h3>1. Push-ups</h3>
+<p class="muted">Keep your body aligned, hands slightly wider than your shoulders, and lower under control. Use an incline variation if needed.</p>
+
+<h3>2. Bodyweight Squats</h3>
+<p class="muted">Keep your feet stable, bend your knees and hips, and stand back up smoothly.</p>
+
+<h3>3. Glute Bridges</h3>
+<p class="muted">Lie on your back with bent knees. Lift your hips gently, pause and lower.</p>
+
+<h3>4. Bird Dogs</h3>
+<p class="muted">On hands and knees, extend the opposite arm and leg while keeping your trunk stable.</p>
+
+<h3>5. Plank</h3>
+<p class="muted">Keep your elbows beneath your shoulders and maintain a comfortable neutral body position.</p>
+
+<h3>6. Calf Raises</h3>
+<p class="muted">Stand steadily, lift your heels and lower slowly.</p>
+
+<p class="muted" style="margin-top:15px">
+Complete exercises with controlled technique. Stop if you experience pain or unusual fatigue.
+</p>
+</div>
+
+</section>
+
+<!-- WEEKLY PAGE -->
+
+<section id="weekly" class="hidden">
+
+<div class="card">
+<h2>Weekly Training Schedule</h2>
+
+<table>
+<tr><th>Day</th><th>Training</th></tr>
+<tr><td>Monday</td><td>Upper-body strength + basketball if scheduled</td></tr>
+<tr><td>Tuesday</td><td>Basketball + mobility</td></tr>
+<tr><td>Wednesday</td><td>Recovery / mobility</td></tr>
+<tr><td>Thursday</td><td>Full-body strength + basketball if scheduled</td></tr>
+<tr><td>Friday</td><td>Basketball + mobility</td></tr>
+<tr><td>Saturday</td><td>Optional light activity</td></tr>
+<tr><td>Sunday</td><td>Rest</td></tr>
+</table>
+
+</div>
+
+<div class="card">
+<h2>Recovery Checklist</h2>
+<div id="recoveryTasks"></div>
+</div>
+
+</section>
+
+<div class="card">
+<h2>Reset Daily Tracker</h2>
+<p class="muted">Clear today's checkboxes and water count.</p>
+<br>
+<button class="btn" onclick="resetDay()">Reset Today's Progress</button>
+</div>
+
+<footer>
+ATHLETE OS · EAT · PLAY · RECOVER
+</footer>
+
+</div>
+
+<script>
+
+// DATE
+
+document.getElementById("date").textContent =
+new Date().toLocaleDateString(undefined,{
+weekday:"long",
+year:"numeric",
+month:"long",
+day:"numeric"
+});
+
+// DAILY ROUTINE
+
+const routine = [
+["7:00 AM","Wake up and hydrate"],
+["7:15 AM","Morning mobility"],
+["7:40 AM","Shower and get ready"],
+["8:10 AM","Breakfast"],
+["9:30 AM","College begins"],
+["11:30 AM","College snack"],
+["2:30 PM","College ends"],
+["2:45 PM","Lunch"],
+["3:15 PM","Pre-basketball snack"],
+["4:00 PM","Basketball practice"],
+["6:00 PM","Recovery snack and shower"],
+["6:30 PM","Study and assignments"],
+["8:15 PM","Dinner"],
+["10:30 PM","Optional snack"],
+["11:00 PM","Wind down"],
+["11:30 PM","Sleep"]
+];
+
+// FOOD SCHEDULE
+
+const meals = [
+["8:10 AM – Breakfast",
+"Poha/paratha + banana + milk + eggs or roasted chana."],
+
+["11:30 AM – College snack",
+"Banana + peanuts, roasted chana or peanut sandwich."],
+
+["2:45 PM – Lunch",
+"Rice/roti + dal + sabzi + curd."],
+
+["3:15 PM – Pre-basketball",
+"Banana + bread or a small sandwich."],
+
+["6:00 PM – Post-basketball",
+"Milk + banana or egg sandwich. Rehydrate."],
+
+["8:15 PM – Dinner",
+"Rice/roti + dal + vegetables + eggs, paneer or soy chunks."],
+
+["10:30 PM – Optional snack",
+"Milk or fruit if hungry."]
+];
+
+// EXERCISE PLANS
+
+const exercises = {
+Monday: [
+["Push-ups","2 sets × 6–10 reps"],
+["Wall slides","2 sets × 10 reps"],
+["Bird dogs","2 sets × 8 each side"],
+["Plank","2 sets × 15–20 seconds"]
+],
+
+Thursday: [
+["Bodyweight squats","2 sets × 10 reps"],
+["Glute bridges","2 sets × 10 reps"],
+["Incline push-ups","2 sets × 8 reps"],
+["Calf raises","2 sets × 12 reps"],
+["Bird dogs","2 sets × 8 each side"]
+]
+};
+
+// RECOVERY
+
+const recovery = [
+"Eat regular meals",
+"Drink water throughout the day",
+"Have a post-basketball snack",
+"Get adequate sleep",
+"Take recovery days seriously"
+];
+
+// LOCAL STORAGE
+
+const today = new Date().toLocaleDateString("en-CA");
+
+let saved = {};
+
+try {
+    saved = JSON.parse(localStorage.getItem("athleteOS")) || {};
+} catch(e) {
+    saved = {};
+}
+
+if(saved.date !== today) {
+    saved = {
+        date:today,
+        checks:{},
+        water:0
+    };
+}
+
+function save() {
+    localStorage.setItem("athleteOS",JSON.stringify(saved));
+}
+
+// CREATE CHECKLIST
+
+function makeTasks(items,container,prefix) {
+
+    const element = document.getElementById(container);
+
+    items.forEach((item,index) => {
+
+        const id = prefix + index;
+
+        const label = document.createElement("label");
+        label.className = "task";
+
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.dataset.id = id;
+        input.checked = !!saved.checks[id];
+
+        const span = document.createElement("span");
+
+        span.textContent =
+        Array.isArray(item)
+        ? item[0] + " — " + item[1]
+        : item;
+
+        label.appendChild(input);
+        label.appendChild(span);
+
+        element.appendChild(label);
+
+        updateLabel(label,input);
+
+        input.addEventListener("change",function(){
+            saved.checks[id] = input.checked;
+            updateLabel(label,input);
+            save();
+            updateProgress();
+        });
+    });
+}
+
+function updateLabel(label,input) {
+    label.classList.toggle("done",input.checked);
+}
+
+// RENDER ALL SECTIONS
+
+makeTasks(routine,"routineTasks","routine");
+makeTasks(meals,"foodTasks","food");
+makeTasks(recovery,"recoveryTasks","recovery");
+
+// EXERCISE CHECKLIST
+
+function renderExercises() {
+
+    const box = document.getElementById("workoutTasks");
+
+    Object.entries(exercises).forEach(([day,items]) => {
+
+        const heading = document.createElement("h3");
+        heading.textContent = day + " — Strength Session";
+        box.appendChild(heading);
+
+        makeTasks(items,"workoutTasks","exercise"+day);
+
+    });
+
+    const note = document.createElement("p");
+    note.className = "muted";
+    note.style.marginTop = "15px";
+    note.textContent =
+    "Keep two strength sessions gentle and separate when possible. Basketball is already substantial exercise. Skip extra strength work when tired.";
+    box.appendChild(note);
+}
+
+renderExercises();
+
+// NAVIGATION
+
+function showPage(page,button) {
+
+    document.querySelectorAll("section").forEach(section=>{
+        section.classList.add("hidden");
+    });
+
+    document.getElementById(page).classList.remove("hidden");
+
+    document.querySelectorAll("nav button").forEach(btn=>{
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+}
+
+// PROGRESS
+
+function updateProgress() {
+
+    const boxes = document.querySelectorAll(
+        "#routineTasks input, #foodTasks input, #workoutTasks input, #recoveryTasks input, #exercise input"
+    );
+
+    const total = boxes.length;
+    const completed = [...boxes].filter(box=>box.checked).length;
+
+    const percentage = total
+        ? Math.round(completed/total*100)
+        : 0;
+
+    document.getElementById("percentage").textContent =
+    percentage+"%";
+
+    document.getElementById("progressBar").style.width =
+    percentage+"%";
+
+    document.getElementById("progressText").textContent =
+    completed+" of "+total+" tasks completed";
+}
+
+// WATER TRACKER
+
+let water = Number(saved.water || 0);
+
+function renderWater() {
+
+    const box = document.getElementById("waterButtons");
+    box.innerHTML = "";
+
+    for(let i=1;i<=8;i++) {
+
+        const button = document.createElement("button");
+        button.textContent = i;
+
+        if(i===water) button.classList.add("selected");
+
+        button.onclick = function(){
+            water=i;
+            saved.water=water;
+            save();
+            renderWater();
+        };
+
+        box.appendChild(button);
+    }
+
+    document.getElementById("waterCount").textContent =
+    water+" glasses logged";
+}
+
+function resetWater() {
+    water=0;
+    saved.water=0;
+    save();
+    renderWater();
+}
+
+// GROCERY LIST
+
+const groceries = [
+"🍌 Bananas",
+"🥜 Peanuts",
+"🫘 Roasted chana",
+"🥛 Milk",
+"🌱 Soy chunks",
+"🥚 Eggs",
+"🍞 Bread",
+"🥣 Oats"
+];
+
+document.getElementById("groceryList").innerHTML =
+groceries.map(item=>
+    `<div class="meal">${item}</div>`
+).join("");
+
+// RESET
+
+function resetDay() {
+
+    if(!confirm("Reset all today's progress?")) return;
+
+    saved = {
+        date:today,
+        checks:{},
+        water:0
+    };
+
+    save();
+    location.reload();
+}
+
+renderWater();
+updateProgress();
+
+</script>
+
+</body>
+</html>
